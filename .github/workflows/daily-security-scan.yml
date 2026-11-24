@@ -1,0 +1,44 @@
+
+# Name displayed in the GitHub Actions workflow overview
+name: Daily Docker Security Scan
+
+# Define when this workflow should run
+on:
+  # Run the security scan every day at 06:00 UTC
+  schedule:
+    - cron: "0 6 * * *"
+
+  # Allow the workflow to be started manually from GitHub Actions
+  workflow_dispatch:
+
+# Grant the workflow read-only access to the repository
+permissions:
+  contents: read
+
+jobs:
+  security-scan:
+    # Run the job on a temporary GitHub-hosted Ubuntu runner
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download the repository contents to the runner
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Build a fresh Docker image from the Dockerfile
+      - name: Build Docker image
+        run: docker build -t mini-devops-api:daily .
+
+      # Scan the locally built image for vulnerabilities
+      - name: Scan image with Docker Scout
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: local://mini-devops-api:daily
+
+          # Only display Critical and High severity vulnerabilities
+          only-severities: critical,high
+
+          # Authenticate with Docker Hub using GitHub repository secrets
+          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
