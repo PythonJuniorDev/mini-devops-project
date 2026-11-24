@@ -1,22 +1,29 @@
-# 1. Kies de basisimage met Python
+
+# Use the official Python base image
 FROM python:3.12-slim
 
-# 2. Stel de werkmap in de container in
+# Set the working directory inside the container
 WORKDIR /app
 
-# 3. Kopieer de requirements naar de container
+# Create a directory for persistent database storage
+RUN mkdir -p /app/data
+
+# Set the database location inside the Docker container
+ENV DATABASE_URL=sqlite:////app/data/tasks.db
+
+# Copy the requirements file
 COPY requirements.txt .
 
-# 4. Installeer de Python-afhankelijkheden
+# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 5. Kopieer de applicatiecode naar de container
+# Copy the application code
 COPY app ./app
 
-# 6. Documenteer welke poort de applicatie gebruikt
+# Document the port used by the application
 EXPOSE 8000
 
-# 7. Start de FastAPI-applicatie
+# Start the FastAPI application
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 

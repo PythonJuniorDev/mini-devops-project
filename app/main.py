@@ -1,10 +1,14 @@
+import os
 from fastapi import FastAPI, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import create_engine, Boolean, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
 
 
-DATABASE_URL = "sqlite:///./tasks.db"
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "sqlite:///./tasks.db"
+)
 
 engine = create_engine(
     DATABASE_URL,
