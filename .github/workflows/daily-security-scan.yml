@@ -38,6 +38,7 @@ jobs:
 
           # Only display Critical and High severity vulnerabilities
           only-severities: critical,high
+          exit-code: true
 
           # Authenticate with Docker Hub using GitHub repository secrets
           dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
