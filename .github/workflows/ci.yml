@@ -42,4 +42,15 @@ jobs:
 
       # Build a Docker image using the Dockerfile in the repository root
       - name: Build Docker image
-        run: docker build -t mini-devops-api .
+        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest .
+
+      # Scan the image for Critical and High vulnerabilities
+      - name: Scan image with Docker Scout
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: local://${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
+          only-severities: critical,high
+          exit-code: true
+          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
