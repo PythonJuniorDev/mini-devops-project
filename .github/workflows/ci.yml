@@ -44,8 +44,9 @@ jobs:
       - name: Run tests
         run: python -m pytest -v
 
-      # Validate the Docker Hub username before building the image
+      # Validate the Docker Hub username on pushes to main
       - name: Validate Docker Hub username
+        if: github.event_name == 'push'
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
@@ -56,21 +57,11 @@ jobs:
             exit 1
           fi
 
-      # Build the Docker image
+      # Build the Docker image using a local image name
       - name: Build Docker image
-        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest .
+        run: docker build -t mini-devops-api:latest .
 
-      # Report all High and Critical vulnerabilities
-      - name: Report image vulnerabilities
-        uses: docker/scout-action@v1
-        with:
-          command: cves
-          image: local://${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
-          only-severities: critical,high
-          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      # Authenticate with Docker Hub only on pushes to main
+      # Authenticate with Docker Hub before running Docker Scout
       - name: Log in to Docker Hub
         if: github.event_name == 'push'
         uses: docker/login-action@v3
@@ -78,7 +69,31 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Publish the image after the tests, build and vulnerability report succeed
+      # Report High and Critical vulnerabilities without blocking the pipeline
+      - name: Report image vulnerabilities
+        if: github.event_name == 'push'
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: local://mini-devops-api:latest
+          only-severities: critical,high
+
+      # Block the pipeline if Critical vulnerabilities are found
+      - name: Block on Critical vulnerabilities
+        if: github.event_name == 'push'
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: local://mini-devops-api:latest
+          only-severities: critical
+          exit-code: true
+
+      # Tag the image with the Docker Hub repository name
+      - name: Tag Docker image
+        if: github.event_name == 'push'
+        run: docker tag mini-devops-api:latest ${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
+
+      # Publish the image after all checks succeed
       - name: Push image to Docker Hub
         if: github.event_name == 'push'
         run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
