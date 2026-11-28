@@ -44,6 +44,18 @@ jobs:
       - name: Run tests
         run: python -m pytest -v
 
+      # Validate the Docker Hub username before building the image
+      - name: Validate Docker Hub username
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          if [[ "$DOCKERHUB_USERNAME" =~ ^[a-z0-9]+([._-][a-z0-9]+)*$ ]]; then
+            echo "Docker Hub username is valid."
+          else
+            echo "Docker Hub username is empty or invalid."
+            exit 1
+          fi
+
       # Build the Docker image
       - name: Build Docker image
         run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest .
