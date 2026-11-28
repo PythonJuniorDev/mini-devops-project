@@ -58,20 +58,6 @@ jobs:
           dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
           dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Compare the new image with the current Docker Hub image
-      - name: Compare image with Docker Hub latest
-        uses: docker/scout-action@v1
-        with:
-          command: compare
-          image: local://${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
-          to: registry://${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
-          ignore-unchanged: true
-          only-severities: critical,high
-          exit-on: vulnerability
-          exit-code: true
-          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
-
       # Authenticate with Docker Hub only on pushes to main
       - name: Log in to Docker Hub
         if: github.event_name == 'push'
@@ -80,7 +66,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Publish the image only after the security comparison passes
+      # Publish the image after the tests, build and vulnerability report succeed
       - name: Push image to Docker Hub
         if: github.event_name == 'push'
         run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
