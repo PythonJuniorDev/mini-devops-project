@@ -97,3 +97,6 @@ jobs:
       - name: Push image to Docker Hub
         if: github.event_name == 'push'
         run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
+
+
+      
