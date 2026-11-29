@@ -1,0 +1,21 @@
+# OpenShift Route resource
+apiVersion: route.openshift.io/v1
+kind: Route
+
+metadata:
+  # Name of the Route
+  name: mini-devops-api
+
+spec:
+  # Connect the Route to the existing Service
+  to:
+    kind: Service
+    name: mini-devops-api
+
+  # Forward incoming traffic to port 8000
+  port:
+    targetPort: 8000
+
+  # Enable HTTPS at the external Route
+  tls:
+    termination: edge
