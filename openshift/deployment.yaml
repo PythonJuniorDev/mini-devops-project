@@ -1,0 +1,39 @@
+# Kubernetes Deployment resource, supported by OpenShift
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  # Name of the Deployment
+  name: mini-devops-api
+
+spec:
+  # Run one instance of the application
+  replicas: 1
+
+  # Identifies which pods belong to this Deployment
+  selector:
+    matchLabels:
+      app: mini-devops-api
+
+  # Configuration for the application pod
+  template:
+    metadata:
+      labels:
+        app: mini-devops-api
+
+    spec:
+      containers:
+        # Application container
+        - name: mini-devops-api
+
+          # Docker image stored in Docker Hub
+          image: miriamdev/mini-devops-api:latest
+
+          # Port on which the FastAPI application listens
+          ports:
+            - containerPort: 8000
+
+          # Environment variables used by the application
+          env:
+            - name: DATABASE_URL
+              value: "sqlite:////app/data/tasks.db"

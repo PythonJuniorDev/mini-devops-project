@@ -1,0 +1,21 @@
+# Kubernetes Service resource, supported by OpenShift
+apiVersion: v1
+kind: Service
+
+metadata:
+  # Name of the Service
+  name: mini-devops-api
+
+spec:
+  # Select Pods belonging to the Task Manager API
+  selector:
+    app: mini-devops-api
+
+  # Expose the application internally within the cluster
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+
+  # Use an internal cluster IP
+  type: ClusterIP
