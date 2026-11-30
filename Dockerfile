@@ -2,6 +2,11 @@
 # Use the official Python base image
 FROM python:3.12-slim
 
+# Update zlib and glibc security packages
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends zlib1g libc6 \
+    && rm -rf /var/lib/apt/lists/*
+
 # Set the working directory inside the container
 WORKDIR /app
 
