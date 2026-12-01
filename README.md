@@ -455,4 +455,4 @@ Potential future improvements:
 - [Ansible Documentation](https://docs.ansible.com/)
 - [OpenShift Documentation](https://docs.openshift.com/)
 - [Splunk HTTP Event Collector Documentation](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector)
-- [Splunk Dashboard Studio Documentation](https://docs.splunk.com/Documentation/Splunk/latest/DashStudio/About)
+- [Splunk Dashboard Studio Documentation](https://help.splunk.com/en/splunk-enterprise/create-dashboards-and-reports/dashboard-studio/10.0/introduction-to-splunk-dashboard-studio/what-is-splunk-dashboard-studio)
