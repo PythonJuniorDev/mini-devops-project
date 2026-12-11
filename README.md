@@ -247,6 +247,20 @@ High vulnerabilities therefore remain visible in the scan output and require rev
 
 There is currently no automatic integration with an external security team or ticketing system.
 
+### Daily Security Scan
+
+A scheduled GitHub Actions workflow runs daily at 06:00 UTC and can also be triggered manually.
+
+The workflow builds a fresh Docker image from the repository's Dockerfile and scans it using Docker Scout.
+
+The scan applies the same vulnerability policy as the CI pipeline: Critical vulnerabilities cause the scan to fail, while High vulnerabilities are reported but do not cause it to fail. Medium and Low vulnerabilities are excluded from the scan configuration.
+
+The daily rebuild allows the image to incorporate available updates to the base image and system packages. Python dependency updates depend on the version constraints defined in `requirements.txt`.
+
+In a professional environment, scan findings would be reviewed regularly, with available security updates assessed and remediation tracked by the responsible engineering or security team.
+
+The daily security scan runs as a separate GitHub Actions workflow, independent of the regular CI pipeline.
+
 ## Security
 
 Security is considered throughout the project.
