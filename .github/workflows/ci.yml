@@ -44,59 +44,40 @@ jobs:
       - name: Run tests
         run: python -m pytest -v
 
-      # Validate the Docker Hub username on pushes to main
-      - name: Validate Docker Hub username
-        if: github.event_name == 'push'
-        env:
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-        run: |
-          if [[ "$DOCKERHUB_USERNAME" =~ ^[a-z0-9]+([._-][a-z0-9]+)*$ ]]; then
-            echo "Docker Hub username is valid."
-          else
-            echo "Docker Hub username is empty or invalid."
-            exit 1
-          fi
-
-      # Build the Docker image using a local image name
+      # Build the Docker image
       - name: Build Docker image
-        run: docker build -t mini-devops-api:latest .
+        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest .
 
-      # Authenticate with Docker Hub before running Docker Scout
+      # Report all High and Critical vulnerabilities
+      - name: Report image vulnerabilities
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: local://${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
+          only-severities: critical,high
+          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Block the pipeline if Critical vulnerabilities are found
+      - name: Block Critical vulnerabilities
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: local://${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
+          only-severities: critical
+          exit-code: true
+          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Authenticate with Docker Hub only on pushes to main
       - name: Log in to Docker Hub
         if: github.event_name == 'push'
-        uses: docker/login-action@v4
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Report High and Critical vulnerabilities without blocking the pipeline
-      - name: Report image vulnerabilities
-        if: github.event_name == 'push'
-        uses: docker/scout-action@v1
-        with:
-          command: cves
-          image: local://mini-devops-api:latest
-          only-severities: critical,high
-
-      # Block the pipeline if Critical vulnerabilities are found
-      - name: Block on Critical vulnerabilities
-        if: github.event_name == 'push'
-        uses: docker/scout-action@v1
-        with:
-          command: cves
-          image: local://mini-devops-api:latest
-          only-severities: critical
-          exit-code: true
-
-      # Tag the image with the Docker Hub repository name
-      - name: Tag Docker image
-        if: github.event_name == 'push'
-        run: docker tag mini-devops-api:latest ${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
-
-      # Publish the image after all checks succeed
+      # Publish the image only after the security comparison passes
       - name: Push image to Docker Hub
         if: github.event_name == 'push'
         run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/mini-devops-api:latest
-
-
-      
