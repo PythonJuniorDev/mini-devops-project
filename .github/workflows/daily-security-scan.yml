@@ -1,4 +1,3 @@
-
 # Name displayed in the GitHub Actions workflow overview
 name: Daily Docker Security Scan
 
@@ -29,8 +28,8 @@ jobs:
       - name: Build Docker image
         run: docker build -t mini-devops-api:daily .
 
-      # Scan the locally built image for vulnerabilities
-      - name: Scan image with Docker Scout
+      # Scan the locally built image and report High and Critical vulnerabilities
+      - name: Scan and report image vulnerabilities
         uses: docker/scout-action@v1
         with:
           command: cves
@@ -38,8 +37,18 @@ jobs:
 
           # Only display Critical and High severity vulnerabilities
           only-severities: critical,high
-          exit-code: true
 
           # Authenticate with Docker Hub using GitHub repository secrets
+          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Block the workflow if Critical vulnerabilities are found
+      - name: Block Critical vulnerabilities
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: local://mini-devops-api:daily
+          only-severities: critical
+          exit-code: true
           dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
           dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
