@@ -1,9 +1,9 @@
-
 # Use the official Python base image
 FROM python:3.13-slim
 
-# Update zlib and glibc security packages
+# Apply available updates to installed Debian packages
 RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends zlib1g libc6 \
     && rm -rf /var/lib/apt/lists/*
 
@@ -32,5 +32,5 @@ EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 
-# 0.0.0.0 zorgt ervoor dat de API ook buiten de container bereikbaar kan zijn.
-# app.main:app verwijst naar het Python-bestand main.py, waarin onze FastAPI-app (app) staat.
+# 0.0.0.0 allows the API to be accessible from outside the container.
+# app.main:app refers to the Python file main.py, which contains our FastAPI application (app).
