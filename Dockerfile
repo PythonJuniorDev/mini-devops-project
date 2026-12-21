@@ -1,11 +1,7 @@
 # Use the official Python base image
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 # Apply available updates to installed Debian packages
-RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
-    && apt-get install -y --no-install-recommends zlib1g libc6 \
-    && rm -rf /var/lib/apt/lists/*
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends zlib1g libc6 \
